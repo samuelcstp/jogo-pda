@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101616">
+  <title>Abismo do Mapinguari — PDA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Abismo do Mapinguari, início">
+        <span class="brand-mark">M</span>
+        <span><small>EXPEDIÇÃO PDA</small><strong>ABISMO DO MAPINGUARI</strong></span>
+      </a>
+      <nav class="phase-stepper" aria-label="Fases">
+        <span data-phase="1"><i>01</i><b>Raízes</b></span>
+        <span class="step-line"></span>
+        <span data-phase="2"><i>02</i><b>Rio das Tochas</b></span>
+        <span class="step-line"></span>
+        <span data-phase="3"><i>03</i><b>Coração</b></span>
+      </nav>
+      <div class="top-actions">
+        <button id="help-btn" class="quiet-button" type="button">Instruções</button>
+        <button id="retry-phase-btn" class="quiet-button" type="button">Tentar fase de novo</button>
+        <button id="restart-btn" class="restart-button" type="button">Recomeçar tudo</button>
+      </div>
+    </header>
+
+    <p class="golden-rule">A mochila manda: se a jogada não combina com o que está no topo, a caverna desaba.</p>
+
+    <section class="play-layout">
+      <section class="cave-panel">
+        <div class="mission-bar">
+          <div class="mission-copy">
+            <span class="phase-kicker" id="phase-kicker">FASE 1 · RAÍZES DA CAIPORA</span>
+            <h1 id="mission-title">Desça até as raízes</h1>
+            <p id="mission-copy">Colete e devolva relíquias. O Guardião só deixa passar com a mochila vazia.</p>
+          </div>
+          <div class="mission-steps" id="mission-steps" aria-label="Objetivos da fase"></div>
+        </div>
+        <div class="cave-window" id="cave-window">
+          <div class="cave-backdrop"></div>
+          <div id="mapinguari" class="mapinguari sleeping" aria-hidden="true" hidden>
+            <span class="creature-eye"></span>
+          </div>
+          <div id="map" class="map" aria-label="Mapa da caverna"></div>
+          <div class="cave-vignette"></div>
+          <div id="phase-flash" class="phase-flash" hidden></div>
+          <div id="phase-card" class="phase-card" hidden>
+            <small>PASSAGEM ABERTA</small>
+            <strong id="phase-card-title"></strong>
+            <p id="phase-card-copy"></p>
+          </div>
+          <div id="result-overlay" class="result-overlay" hidden></div>
+          <div id="falling-stones" class="falling-stones" aria-hidden="true"></div>
+        </div>
+        <div class="gamebar">
+          <div class="movement-hint"><span class="key-cluster"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>mover</span><kbd class="space-key">ESPAÇO</kbd><span>repetir símbolo</span></div>
+          <div class="touch-pad" aria-label="Controles táteis">
+            <button type="button" data-move="0,-1" aria-label="Cima">↑</button>
+            <button type="button" data-move="-1,0" aria-label="Esquerda">←</button>
+            <button type="button" data-move="0,1" aria-label="Baixo">↓</button>
+            <button type="button" data-move="1,0" aria-label="Direita">→</button>
+            <button type="button" id="repeat-btn" aria-label="Repetir símbolo atual">␣</button>
+          </div>
+          <div class="map-legend"><span><i class="legend-dot valid"></i>jogada válida</span><span><i class="legend-dot blocked"></i>erro de pilha</span><button id="show-solution-btn" type="button">Mostrar caminho</button></div>
+        </div>
+      </section>
+
+      <aside class="pda-panel">
+        <div class="pda-heading"><div><small>AUTÔMATO DE PILHA</small><strong id="live-phase">FASE 1 / 3</strong></div><span class="live-indicator"><i></i> AO VIVO</span></div>
+        <div class="state-card">
+          <div class="state-topline"><span>ESTADO ATUAL</span><span id="state-code">q0</span></div>
+          <h2 id="state-name">Entrada</h2>
+          <p id="state-description">Pegue a lanterna para abrir a trilha.</p>
+        </div>
+        <div class="last-event">
+          <span class="event-symbol" id="symbol-glyph">—</span>
+          <span><small>ÚLTIMO EVENTO</small><strong id="symbol-name">Aguardando a lanterna</strong></span>
+        </div>
+        <div class="backpack-card">
+          <div class="card-title"><span>MOCHILA / PILHA</span><small id="stack-count">0 itens</small></div>
+          <div class="stack-direction"><span>TOPO</span><i>↓</i></div>
+          <div id="stack" class="stack"></div>
+          <div class="stack-bottom"><span class="stack-base">Z</span><small>fundo da pilha</small></div>
+        </div>
+        <div class="hint-card">
+          <span class="hint-icon">✦</span>
+          <div><small>DICA DO AUTÔMATO</small><p id="context-hint">O primeiro passo é encontrar a lanterna marcada com *.</p></div>
+        </div>
+        <div class="valid-actions"><small>ACEITA AGORA</small><div id="valid-actions-list"></div></div>
+        <div class="last-rule"><small>TRANSIÇÃO APLICADA</small><code id="rule-name">δ(q0, λ, Z) — início</code></div>
+        <div id="result-banner" class="result-banner" hidden></div>
+      </aside>
+    </section>
+
+    <section class="bottom-dock">
+      <nav class="tabs" role="tablist" aria-label="Painel PDA">
+        <button class="tab active" id="tab-diagram" role="tab" aria-selected="true" aria-controls="panel-diagram">Diagrama <span>07 estados</span></button>
+        <button class="tab" id="tab-route" role="tab" aria-selected="false" aria-controls="panel-route">Roteiro <span>testar texto</span></button>
+        <button class="tab" id="tab-theory" role="tab" aria-selected="false" aria-controls="panel-theory">Teoria <span>regras e linguagem</span></button>
+      </nav>
+
+      <section id="panel-diagram" class="tab-panel active" role="tabpanel" aria-labelledby="tab-diagram">
+        <div class="diagram-wrap">
+          <div class="panel-intro"><small>O PDA EM TEMPO REAL</small><p>Os estados, regras e destaques vêm da mesma tabela que controla o jogo.</p></div>
+          <svg id="automaton" class="automaton" viewBox="0 0 1280 410" role="img" aria-label="Diagrama SVG do autômato"></svg>
+          <div class="diagram-legend"><span>Fase 1 · fogo e água</span><span>Fase 2 · lⁿpⁿ</span><span>Fase 3 · w c φ(wᴿ)</span></div>
+        </div>
+        <aside class="transition-log">
+          <div class="log-heading"><div><small>HISTÓRICO</small><strong>Transições</strong></div><button id="clear-log-btn" type="button" title="Limpar log">Limpar</button></div>
+          <ol id="transition-log" aria-live="polite"></ol>
+        </aside>
+      </section>
+
+      <section id="panel-route" class="tab-panel" role="tabpanel" aria-labelledby="tab-route" hidden>
+        <div class="route-content">
+          <div class="route-header"><div><small>SIMULAÇÃO DIRETA</small><h2>Teste uma palavra</h2><p>O mapa acompanha as fases e a pilha muda a cada símbolo.</p></div>
+            <label class="speed-control">VELOCIDADE <input id="speed-range" type="range" min="150" max="900" value="500" step="50"><span id="speed-label">500 ms</span></label>
+          </div>
+          <div class="route-controls"><input id="script-input" type="text" autocomplete="off" spellcheck="false" placeholder="*faAFgllpphfacAF" aria-label="Roteiro de símbolos"><button id="execute-btn" type="button">▶ Executar</button><button id="step-btn" type="button">Um passo</button><button id="stop-btn" type="button">Parar</button></div>
+          <div class="examples-grid">
+            <button type="button" data-example="*faAFgllpphfacAF"><code>*faAFgllpphfacAF</code><span>ACEITA · três fases</span></button>
+            <button type="button" data-example="*ghc"><code>*ghc</code><span>ACEITA · caminho mínimo</span></button>
+            <button type="button" data-example="*fg"><code>*fg</code><span>REJEITA · mochila cheia</span></button>
+            <button type="button" data-example="*gllph"><code>*gllph</code><span>REJEITA · tocha sobrando</span></button>
+            <button type="button" data-example="*gllpppph"><code>*gllpppph</code><span>REJEITA · passos sem tocha</span></button>
+            <button type="button" data-example="*ghfacFA"><code>*ghfacFA</code><span>REJEITA · ordem incorreta</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-theory" class="tab-panel theory-panel" role="tabpanel" aria-labelledby="tab-theory" hidden>
+        <div class="theory-summary"><div><small>DEFINIÇÃO FORMAL</small><h2>M = (Q, Σ, Γ, δ, q0, Z, {qf})</h2><p>Q = {q0, q1, q2, q3, q4, q5, qf} · Σ = {*, f, a, F, A, g, l, p, h, c} · Γ = {Z, F, A, L}</p></div><div class="language-box"><small>LINGUAGEM</small><code>* · D · g · lⁿpⁿ · h · w c φ(wᴿ)</code></div></div>
+        <figure class="jflap-preview"><img src="assets/jflap-diagrama.png" alt="Prévia PNG do diagrama PDA simplificado"><figcaption>Prévia do autômato v3. Abra <code>docs/mapinguari.jff</code> no JFLAP para ver e executar suas 17 transições.</figcaption></figure>
+        <div class="phase-theory">
+          <article><span>01</span><h3>Raízes da Caipora</h3><p>Fogo e água vão para a mochila. Devolva sempre o item do topo; o Guardião exige a mochila vazia.</p></article>
+          <article><span>02</span><h3>Rio das Tochas</h3><p>Acenda <em>n</em> tochas e dê exatamente <em>n</em> passos no escuro. A pilha conta sem usar um contador.</p></article>
+          <article><span>03</span><h3>Coração do Mapinguari</h3><p>Desça empilhando <em>w</em>, toque <em>c</em> e devolva <em>φ(wᴿ)</em>: inverta a sequência e use maiúsculas.</p></article>
+        </div>
+        <details class="rules-details"><summary>Tabela δ (<span id="rule-count">0</span> regras)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>De</th><th>Lê</th><th>Retira</th><th>Para</th><th>Empilha</th><th>JFLAP</th><th>Em português</th></tr></thead><tbody id="transition-table"></tbody></table></div></details>
+        <p class="theory-note">δ contém 17 transições. Um topo vazio (λ) significa que a regra não consulta nem retira a pilha.</p>
+      </section>
+    </section>
+
+    <footer class="credits">Sprites CC0: Kenney e Clint Bellanger · Projeto didático de Linguagens Formais e Autômatos.</footer>
+  </main>
+
+  <div id="tutorial" class="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" hidden>
+    <div class="tutorial-card"><span class="tutorial-progress" id="tutorial-progress">01 / 03</span><div class="tutorial-art" id="tutorial-art">✦</div><small>GUIA DE EXPLORAÇÃO</small><h2 id="tutorial-title">A caverna está viva</h2><p id="tutorial-copy"></p><div class="tutorial-actions"><button id="tutorial-skip" type="button">Pular tutorial</button><button id="tutorial-next" type="button">Continuar →</button></div></div>
+  </div>
+
+  <script src="js/pda.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

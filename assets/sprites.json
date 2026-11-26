@@ -1,0 +1,20 @@
+{
+  "source": "Sprites CC0 de Kenney e Clint Bellanger",
+  "sprites": {
+    "explorer": "assets/sprites/explorer-down.png",
+    "mapinguari": "assets/sprites/mapinguari.png",
+    "dungeon": "assets/sprites/tiny-dungeon.png",
+    "creatures": "assets/sprites/tiny-creatures.png",
+    "floor": "assets/sprites/floor.png",
+    "wall": "assets/sprites/wall.png",
+    "lantern": "assets/sprites/lantern.png",
+    "fire": "assets/sprites/fire.png",
+    "water": "assets/sprites/water.png",
+    "altar": "assets/sprites/altar.png",
+    "heart": "assets/sprites/heart.png",
+    "exit": "assets/sprites/exit.png",
+    "debris": "assets/sprites/debris.png",
+    "player": "assets/sprites/player.png",
+    "guardian": "assets/sprites/guardian.png"
+  }
+}

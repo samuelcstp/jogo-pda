@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<structure>
+  <type>pda</type>
+  <automaton>
+    <state id="0" name="q0 Entrada"><x>70</x><y>215</y><initial/></state>
+    <state id="1" name="q1 Raízes"><x>280</x><y>215</y></state>
+    <state id="2" name="q2 Braseiros"><x>510</x><y>125</y></state>
+    <state id="3" name="q3 Escuridão"><x>510</x><y>315</y></state>
+    <state id="4" name="q4 Descida"><x>750</x><y>215</y></state>
+    <state id="5" name="q5 Desabamento"><x>980</x><y>215</y></state>
+    <state id="6" name="qf Luz"><x>1200</x><y>215</y><final/></state>
+    <transition><from>0</from><to>1</to><read>*</read><pop>Z</pop><push>Z</push></transition>
+    <transition><from>1</from><to>1</to><read>f</read><pop></pop><push>F</push></transition>
+    <transition><from>1</from><to>1</to><read>a</read><pop></pop><push>A</push></transition>
+    <transition><from>1</from><to>1</to><read>F</read><pop>F</pop><push></push></transition>
+    <transition><from>1</from><to>1</to><read>A</read><pop>A</pop><push></push></transition>
+    <transition><from>1</from><to>2</to><read>g</read><pop>Z</pop><push>Z</push></transition>
+    <transition><from>2</from><to>2</to><read>l</read><pop></pop><push>L</push></transition>
+    <transition><from>2</from><to>3</to><read>p</read><pop>L</pop><push></push></transition>
+    <transition><from>2</from><to>4</to><read>h</read><pop>Z</pop><push>Z</push></transition>
+    <transition><from>3</from><to>3</to><read>p</read><pop>L</pop><push></push></transition>
+    <transition><from>3</from><to>4</to><read>h</read><pop>Z</pop><push>Z</push></transition>
+    <transition><from>4</from><to>4</to><read>f</read><pop></pop><push>F</push></transition>
+    <transition><from>4</from><to>4</to><read>a</read><pop></pop><push>A</push></transition>
+    <transition><from>4</from><to>5</to><read>c</read><pop></pop><push></push></transition>
+    <transition><from>5</from><to>5</to><read>F</read><pop>F</pop><push></push></transition>
+    <transition><from>5</from><to>5</to><read>A</read><pop>A</pop><push></push></transition>
+    <transition><from>5</from><to>6</to><read></read><pop>Z</pop><push>Z</push></transition>
+  </automaton>
+</structure>
