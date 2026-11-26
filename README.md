@@ -48,7 +48,7 @@ Cada exemplo representa uma sequência de ações dentro das três fases. As pal
 
 | Teste no roteiro | Resultado no jogo | O que a palavra representa |
 |---|---|---|
-| `*faAFgllpphfacAF` | **ACEITA** | Caminho completo. `*` pega a lanterna; `faAF` coleta fogo e água e devolve a água antes do fogo, deixando a mochila vazia; `g` passa pelo Guardião; `llpph` acende duas tochas, dá dois passos e abre a comporta; `facAF` desce coletando fogo e água, toca o coração com `c` e devolve primeiro `A`, depois `F`. |
+| `*faAFgllllpppphfacAF` | **ACEITA** | Caminho completo. `*` pega a lanterna; `faAF` coleta fogo e água e devolve a água antes do fogo, deixando a mochila vazia; `g` passa pelo Guardião; `llllpppph` acende quatro tochas, atravessa os quatro tiles escuros e abre a comporta; `facAF` desce coletando fogo e água, toca o coração com `c` e devolve primeiro `A`, depois `F`. |
 | `*ghc` | **ACEITA** | Caminho mínimo. Pega a lanterna, passa pelo Guardião sem coletar nada, atravessa a fase das tochas com `n = 0` e toca o coração sem empilhar relíquias. As partes vazias de todas as fases voltam a aceitar a pilha vazia. |
 | `*fg` | **REJEITADA** | Pega a lanterna e coleta fogo (`f`, que empilha `F`), mas tenta passar pelo Guardião. Como `g` exige topo `Z`, a mochila não está vazia e o PDA trava. |
 | `*gllph` | **REJEITADA** | Pega a lanterna, passa pelo Guardião e acende duas tochas (`ll`). Depois dá apenas um passo (`p`) e tenta abrir a comporta. Ainda resta uma `L` na pilha, portanto `h` é inválida. |
