@@ -56,7 +56,7 @@ Cada caractere representa uma ação do personagem. O roteiro percorre o mesmo a
 | `*fFgllllpppppppppppphafcFA` | **ACEITA** | Escolhe água antes de fogo na fase final; devolve `F` antes de `A`. |
 | `*g` | **REJEITADA** | Tenta passar pelo Guardião sem ter devolvido uma relíquia. |
 | `*fa` | **REJEITADA** | Tenta carregar água enquanto ainda está com fogo na mochila. |
-| `*fFglpph` | **REJEITADA** | Tenta abrir a comporta enquanto ainda resta luz. |
+| `*fFgllpppppppppppph` | **REJEITADA** | Duas tochas dão só seis passos de luz; a sétima tentativa de atravessar fica sem luz. |
 | `*fFglllllpppppppppppph` | **REJEITADA** | Sobram três unidades de luz; é preciso gastar todas antes da comporta. |
 | `*fFgllllpppppppppppphfacFA` | **REJEITADA** | Com `A` no topo depois de coletar `fa`, tenta devolver fogo primeiro. A ordem correta é `AF`. |
 
