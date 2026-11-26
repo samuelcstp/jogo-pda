@@ -5,9 +5,9 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  const ESTADOS = ["q0", "q1", "q2", "q3", "q4", "q5", "qf"];
+  const ESTADOS = ["q0", "q1", "q1H", "q1R", "q2", "q3", "q4F", "q4A", "q4B", "qf"];
   const ALFABETO = ["*", "f", "a", "F", "A", "g", "l", "p", "h", "c"];
-  const PILHA = ["Z", "F", "A", "L"];
+  const PILHA = ["Z", "F", "A", "L", "N", "X", "Y", "B"];
   const TABELA = [];
   const NOMES = {
     "*": "pegou a lanterna",
@@ -36,26 +36,32 @@
   }
 
   add("q0", "q1", "*", "Z", "Z", "Pega a lanterna; começa a Fase 1.");
-  add("q1", "q1", "f", "", "F", "Pega fogo; empilha F.");
-  add("q1", "q1", "a", "", "A", "Pega água; empilha A.");
-  add("q1", "q1", "F", "F", "", "Devolve fogo do topo.");
-  add("q1", "q1", "A", "A", "", "Devolve água do topo.");
-  add("q1", "q2", "g", "Z", "Z", "O Guardião deixa passar com a mochila vazia.");
-  add("q2", "q2", "l", "", "L", "Acende uma tocha.");
-  add("q2", "q3", "p", "L", "", "Dá o primeiro passo e gasta uma tocha.");
-  add("q2", "q4", "h", "Z", "Z", "Abre a comporta sem tochas; n = 0.");
-  add("q3", "q3", "p", "L", "", "Dá um passo e gasta uma tocha.");
-  add("q3", "q4", "h", "Z", "Z", "Abre a comporta com todas as tochas gastas.");
-  add("q4", "q4", "f", "", "F", "Pega fogo; empilha F.");
-  add("q4", "q4", "a", "", "A", "Pega água; empilha A.");
-  add("q4", "q5", "c", "", "", "Toca o coração; começa o desabamento.");
-  add("q5", "q5", "F", "F", "", "Devolve fogo do topo.");
-  add("q5", "q5", "A", "A", "", "Devolve água do topo.");
-  add("q5", "qf", "", "Z", "Z", "Mochila vazia; a saída se abre.");
+  add("q1", "q1H", "f", "Z", "FZ", "Pega fogo; só carrega uma relíquia por vez.");
+  add("q1", "q1H", "a", "Z", "AZ", "Pega água; só carrega uma relíquia por vez.");
+  add("q1H", "q1R", "F", "F", "", "Devolve fogo; marca uma devolução válida.");
+  add("q1H", "q1R", "A", "A", "", "Devolve água; marca uma devolução válida.");
+  add("q1R", "q1H", "f", "Z", "FZ", "Pega fogo para outra devolução individual.");
+  add("q1R", "q1H", "a", "Z", "AZ", "Pega água para outra devolução individual.");
+  add("q1R", "q2", "g", "Z", "Z", "O Guardião exige mochila vazia e ao menos uma devolução.");
 
-  function faseDoEstado(estado) {
-    if (estado === "q2" || estado === "q3") return 2;
-    if (estado === "q4" || estado === "q5" || estado === "qf") return 3;
+  add("q2", "q2", "l", "", "LLL", "Acende uma tocha e acrescenta três unidades de luz.");
+  add("q2", "q3", "p", "L", "", "Dá o primeiro passo e consome uma unidade de luz.");
+  add("q3", "q3", "p", "L", "", "Dá outro passo e consome uma unidade de luz.");
+  add("q3", "q3", "h", "Z", "NZ", "Abre a comporta quando toda a luz foi consumida.");
+
+  add("q3", "q4F", "f", "N", "XF", "Pega fogo; o marcador registra a coleta.");
+  add("q3", "q4A", "a", "N", "YA", "Pega água; o marcador registra a coleta.");
+  add("q4F", "q4B", "a", "X", "BA", "Pega água depois do fogo; ambas estão na mochila.");
+  add("q4A", "q4B", "f", "Y", "BF", "Pega fogo depois da água; ambas estão na mochila.");
+  add("q4B", "q4B", "c", "B", "", "Toca o coração somente com fogo e água na mochila.");
+  add("q4B", "q4B", "F", "F", "", "Devolve fogo apenas se estiver no topo.");
+  add("q4B", "q4B", "A", "A", "", "Devolve água apenas se estiver no topo.");
+  add("q4B", "qf", "", "Z", "Z", "Mochila vazia; a saída se abre automaticamente.");
+
+  function faseDoEstado(estado, topo = "") {
+    if (estado === "q2") return 2;
+    if (estado === "q3") return topo === "N" ? 3 : 2;
+    if (["q4F", "q4A", "q4B", "qf"].includes(estado)) return 3;
     return 1;
   }
 
@@ -79,7 +85,7 @@
     }
 
     fase() {
-      return faseDoEstado(this.estado);
+      return faseDoEstado(this.estado, this.topo);
     }
 
     aceita() {
@@ -132,14 +138,44 @@
     }
 
     motivoRejeicao(simbolo, topo) {
-      if (simbolo === "g" && topo !== "Z") return "O Guardião só deixa passar de mãos vazias.";
-      if (simbolo === "h" && topo === "L") return "Sobrou tocha: a comporta não abre.";
-      if (simbolo === "p" && topo !== "L") return "Sem tocha! Você andou no escuro sem luz.";
-      if (["F", "A"].includes(simbolo) && topo !== simbolo) {
-        return `O santuário recusa: o topo da mochila é ${topo === "Z" ? "vazio" : topo}.`;
+      if (simbolo === "g" && this.estado === "q1") {
+        return "O Guardião só deixa passar depois de você devolver ao menos uma relíquia.";
+      }
+      if (simbolo === "g" && topo !== "Z") return "O Guardião só deixa passar de mochila vazia.";
+      if (simbolo === "p" && this.estado === "q2" && topo !== "L") {
+        return "Acenda ao menos uma tocha antes de entrar no corredor.";
+      }
+      if (simbolo === "p" && this.estado === "q3" && topo === "Z") {
+        return "A luz acabou. Siga até a comporta.";
+      }
+      if (simbolo === "h" && this.estado === "q2") {
+        return "Atravesse o corredor; a comporta só abre quando toda a luz acabar.";
+      }
+      if (simbolo === "h" && this.estado === "q3" && topo === "L") {
+        return "Ainda há luz na mochila; atravesse mais passos antes da comporta.";
+      }
+      if (simbolo === "h" && this.estado === "q3" && topo === "N") {
+        return "Você já atravessou a comporta.";
       }
       if (simbolo === "l" && this.estado === "q3") {
-        return "Tarde demais: não dá para acender tocha no meio do escuro.";
+        return "Depois de entrar no corredor, não dá para acender mais tochas.";
+      }
+      if (["f", "a"].includes(simbolo) && this.estado === "q1H") {
+        return "Devolva a relíquia que está na mochila antes de pegar outra.";
+      }
+      if (simbolo === "c" && (this.estado === "q3" && topo === "N" ||
+        ["q4F", "q4A"].includes(this.estado))) {
+        return "Antes do coração, pegue fogo e água.";
+      }
+      if ((this.estado === "q4F" && simbolo === "f") ||
+        (this.estado === "q4A" && simbolo === "a")) {
+        return "Essa relíquia já foi coletada nesta fase.";
+      }
+      if (["F", "A"].includes(simbolo) && this.estado === "q4B" && topo !== simbolo) {
+        return `Ordem incorreta: o topo da mochila é ${topo === "Z" ? "vazio" : topo}.`;
+      }
+      if (["F", "A"].includes(simbolo) && topo !== simbolo) {
+        return `O santuário recusa: o topo da mochila é ${topo === "Z" ? "vazio" : topo}.`;
       }
       return "Essa ação não faz sentido agora.";
     }

@@ -5,22 +5,28 @@ const require = createRequire(import.meta.url);
 const { TABELA, ESTADOS } = require("../js/pda.js");
 
 const positions = {
-  q0: [70, 215],
-  q1: [280, 215],
-  q2: [510, 125],
-  q3: [510, 315],
-  q4: [750, 215],
-  q5: [980, 215],
-  qf: [1200, 215]
+  q0: [50, 210],
+  q1: [200, 210],
+  q1H: [400, 130],
+  q1R: [580, 210],
+  q2: [800, 210],
+  q3: [1010, 210],
+  q4F: [1200, 115],
+  q4A: [1200, 305],
+  q4B: [1380, 210],
+  qf: [1510, 210]
 };
 const names = {
   q0: "Entrada",
-  q1: "Raízes",
-  q2: "Braseiros",
-  q3: "Escuridão",
-  q4: "Descida",
-  q5: "Desabamento",
-  qf: "Luz"
+  q1: "Antes de devolver",
+  q1H: "Uma relíquia",
+  q1R: "Devolveu",
+  q2: "Tochas",
+  q3: "Corredor e comporta",
+  q4F: "Fogo primeiro",
+  q4A: "Agua primeiro",
+  q4B: "Coracao e retorno",
+  qf: "Saída"
 };
 const ids = Object.fromEntries(ESTADOS.map((state, index) => [state, index]));
 const escape = (value) => String(value)
@@ -46,5 +52,8 @@ ${transitions}
   </automaton>
 </structure>
 `;
-await writeFile(new URL("../docs/mapinguari.jff", import.meta.url), xml);
+await Promise.all([
+  writeFile(new URL("../docs/mapinguari.jff", import.meta.url), xml),
+  writeFile(new URL("../docs/pdaJFLAP.jff", import.meta.url), xml)
+]);
 console.log(`Generated JFLAP PDA with ${TABELA.length} transitions.`);

@@ -2,29 +2,35 @@
 <structure>
   <type>pda</type>
   <automaton>
-    <state id="0" name="q0 Entrada"><x>70</x><y>215</y><initial/></state>
-    <state id="1" name="q1 Raízes"><x>280</x><y>215</y></state>
-    <state id="2" name="q2 Braseiros"><x>510</x><y>125</y></state>
-    <state id="3" name="q3 Escuridão"><x>510</x><y>315</y></state>
-    <state id="4" name="q4 Descida"><x>750</x><y>215</y></state>
-    <state id="5" name="q5 Desabamento"><x>980</x><y>215</y></state>
-    <state id="6" name="qf Luz"><x>1200</x><y>215</y><final/></state>
+    <state id="0" name="q0 Entrada"><x>50</x><y>210</y><initial/></state>
+    <state id="1" name="q1 Antes de devolver"><x>200</x><y>210</y></state>
+    <state id="2" name="q1H Uma relíquia"><x>400</x><y>130</y></state>
+    <state id="3" name="q1R Devolveu"><x>580</x><y>210</y></state>
+    <state id="4" name="q2 Tochas"><x>800</x><y>210</y></state>
+    <state id="5" name="q3 Corredor e comporta"><x>1010</x><y>210</y></state>
+    <state id="6" name="q4F Fogo primeiro"><x>1200</x><y>115</y></state>
+    <state id="7" name="q4A Agua primeiro"><x>1200</x><y>305</y></state>
+    <state id="8" name="q4B Coracao e retorno"><x>1380</x><y>210</y></state>
+    <state id="9" name="qf Saída"><x>1510</x><y>210</y><final/></state>
     <transition><from>0</from><to>1</to><read>*</read><pop>Z</pop><push>Z</push></transition>
-    <transition><from>1</from><to>1</to><read>f</read><pop></pop><push>F</push></transition>
-    <transition><from>1</from><to>1</to><read>a</read><pop></pop><push>A</push></transition>
-    <transition><from>1</from><to>1</to><read>F</read><pop>F</pop><push></push></transition>
-    <transition><from>1</from><to>1</to><read>A</read><pop>A</pop><push></push></transition>
-    <transition><from>1</from><to>2</to><read>g</read><pop>Z</pop><push>Z</push></transition>
-    <transition><from>2</from><to>2</to><read>l</read><pop></pop><push>L</push></transition>
-    <transition><from>2</from><to>3</to><read>p</read><pop>L</pop><push></push></transition>
-    <transition><from>2</from><to>4</to><read>h</read><pop>Z</pop><push>Z</push></transition>
-    <transition><from>3</from><to>3</to><read>p</read><pop>L</pop><push></push></transition>
-    <transition><from>3</from><to>4</to><read>h</read><pop>Z</pop><push>Z</push></transition>
-    <transition><from>4</from><to>4</to><read>f</read><pop></pop><push>F</push></transition>
-    <transition><from>4</from><to>4</to><read>a</read><pop></pop><push>A</push></transition>
-    <transition><from>4</from><to>5</to><read>c</read><pop></pop><push></push></transition>
-    <transition><from>5</from><to>5</to><read>F</read><pop>F</pop><push></push></transition>
-    <transition><from>5</from><to>5</to><read>A</read><pop>A</pop><push></push></transition>
-    <transition><from>5</from><to>6</to><read></read><pop>Z</pop><push>Z</push></transition>
+    <transition><from>1</from><to>2</to><read>f</read><pop>Z</pop><push>FZ</push></transition>
+    <transition><from>1</from><to>2</to><read>a</read><pop>Z</pop><push>AZ</push></transition>
+    <transition><from>2</from><to>3</to><read>F</read><pop>F</pop><push></push></transition>
+    <transition><from>2</from><to>3</to><read>A</read><pop>A</pop><push></push></transition>
+    <transition><from>3</from><to>2</to><read>f</read><pop>Z</pop><push>FZ</push></transition>
+    <transition><from>3</from><to>2</to><read>a</read><pop>Z</pop><push>AZ</push></transition>
+    <transition><from>3</from><to>4</to><read>g</read><pop>Z</pop><push>Z</push></transition>
+    <transition><from>4</from><to>4</to><read>l</read><pop></pop><push>LLL</push></transition>
+    <transition><from>4</from><to>5</to><read>p</read><pop>L</pop><push></push></transition>
+    <transition><from>5</from><to>5</to><read>p</read><pop>L</pop><push></push></transition>
+    <transition><from>5</from><to>5</to><read>h</read><pop>Z</pop><push>NZ</push></transition>
+    <transition><from>5</from><to>6</to><read>f</read><pop>N</pop><push>XF</push></transition>
+    <transition><from>5</from><to>7</to><read>a</read><pop>N</pop><push>YA</push></transition>
+    <transition><from>6</from><to>8</to><read>a</read><pop>X</pop><push>BA</push></transition>
+    <transition><from>7</from><to>8</to><read>f</read><pop>Y</pop><push>BF</push></transition>
+    <transition><from>8</from><to>8</to><read>c</read><pop>B</pop><push></push></transition>
+    <transition><from>8</from><to>8</to><read>F</read><pop>F</pop><push></push></transition>
+    <transition><from>8</from><to>8</to><read>A</read><pop>A</pop><push></push></transition>
+    <transition><from>8</from><to>9</to><read></read><pop>Z</pop><push>Z</push></transition>
   </automaton>
 </structure>

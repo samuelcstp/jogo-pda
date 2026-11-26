@@ -15,11 +15,11 @@
     ],
     2: [
       "#################",
-      "#...L...........#",
-      "#...............#",
-      "#P....~~~~....H.#",
-      "#.....####......#",
-      "#...L...........#",
+      "#...L############",
+      "#.....###########",
+      "#P~~~~~~~~~~~~H.#",
+      "#################",
+      "#################",
       "#################"
     ],
     3: [
@@ -125,7 +125,9 @@
       if (this.locked || y < 0 || y >= map.length || x < 0 || x >= map[y].length) return true;
       const tile = map[y][x];
       if (tile === "#") return true;
-      if (tile === "D" && !["q5", "qf"].includes(this.pda?.estado)) return true;
+      if (tile === "D" &&
+        !(this.pda?.estado === "qf" ||
+          (this.pda?.estado === "q4B" && this.pda.topo !== "B"))) return true;
       if (tile === "E" && this.pda?.estado !== "qf") return true;
       return false;
     }
@@ -199,6 +201,15 @@
     teleportToSymbol(symbol) {
       const wanted = ({ l: "L", p: "~", h: "H", c: "C", g: "G" })[symbol] || symbol;
       const map = this.map();
+      if (symbol === "p") {
+        for (let x = this.player.x + 1; x < map[this.player.y].length; x++) {
+          if (map[this.player.y][x] === "~") {
+            this.player = { x, y: this.player.y };
+            this.render();
+            return true;
+          }
+        }
+      }
       for (let y = 0; y < map.length; y++) {
         const x = map[y].indexOf(wanted);
         if (x >= 0) {
@@ -252,10 +263,17 @@
           tile.setAttribute("role", "img");
           tile.setAttribute("aria-label", this.tileName(char));
 
-          if (char === "~") tile.classList.add("dark-tile");
+          if (char === "~") {
+            tile.classList.add("dark-tile", `dark-segment-${Math.floor((x - 2) / 3) + 1}`);
+            if ((x - 2) % 3 === 0) tile.classList.add("dark-segment-start");
+          }
           if (["F", "A"].includes(char)) tile.classList.add("relic-shrine");
           if (char === "E" && this.pda?.estado === "qf") tile.classList.add("lit-exit");
-          if (char === "D" && ["q5", "qf"].includes(this.pda?.estado)) tile.classList.add("opened-rubble");
+          if (char === "D" &&
+            (this.pda?.estado === "qf" ||
+              (this.pda?.estado === "q4B" && this.pda.topo !== "B"))) {
+            tile.classList.add("opened-rubble");
+          }
 
           const symbol = this.symbolForTile(char);
           if (symbol) {

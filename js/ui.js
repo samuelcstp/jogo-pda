@@ -3,11 +3,14 @@
 
   const STATE_INFO = {
     q0: ["Entrada", "Pegue a lanterna para abrir a trilha."],
-    q1: ["Raízes", "Equilibre a mochila antes de atravessar o Guardião."],
-    q2: ["Braseiros", "Acenda quantas tochas quiser; cada uma vira um passo de luz."],
-    q3: ["Escuridão", "Gaste uma tocha por passo para atravessar o rio."],
-    q4: ["Descida", "Colete relíquias e memorize a ordem na mochila."],
-    q5: ["Desabamento", "Devolva as relíquias na ordem inversa."],
+    q1: ["Raízes", "Devolva ao menos uma relíquia para liberar o Guardião."],
+    q1H: ["Raízes · mochila ocupada", "Devolva a relíquia carregada antes de pegar outra."],
+    q1R: ["Raízes · devolução", "Você já devolveu uma relíquia; a mochila está vazia."],
+    q2: ["Tochas", "Cada tocha guarda luz para três passos. Acenda antes de entrar."],
+    q3: ["Corredor", "Cada passo consome uma unidade de luz; a comporta só abre com a pilha vazia."],
+    q4F: ["Descida · fogo", "Fogo coletado. Falta a água."],
+    q4A: ["Descida · água", "Água coletada. Falta o fogo."],
+    q4B: ["Coração / retorno", "Toque o coração e devolva as relíquias na ordem inversa."],
     qf: ["Luz", "Pilha vazia. A saída está aberta."]
   };
   const SYMBOL_INFO = {
@@ -27,25 +30,25 @@
       kicker: "FASE 1 · RAÍZES DA CAIPORA",
       title: "Equilibre a mochila",
       card: "Raízes da Caipora",
-      rule: "Pegue fogo e água; devolva sempre a relíquia do topo. O Guardião exige a mochila vazia.",
-      theory: "A mochila funciona como uma pilha: o último item coletado é o primeiro devolvido."
+      rule: "Leve uma relíquia por vez e devolva-a. Só então o Guardião permite a passagem.",
+      theory: "A mochila aceita um item por vez; é preciso devolver ao menos um antes do Guardião."
     },
     2: {
       kicker: "FASE 2 · RIO DAS TOCHAS",
       title: "Conte passos com fogo",
       card: "Rio das Tochas",
-      rule: "Acenda tochas antes de atravessar; cada passo no escuro gasta uma. A comporta exige nenhuma sobrando.",
-      theory: "aⁿbⁿ: a pilha conta sem usar um contador."
+      rule: "Cada tocha ilumina três passos. Acenda luz antes de entrar e gaste tudo antes da comporta.",
+      theory: "O mapa tem doze tiles, então esta travessia usa quatro tochas; o PDA generaliza para qualquer n."
     },
     3: {
       kicker: "FASE 3 · CORAÇÃO DO MAPINGUARI",
       title: "Encontre a saída",
       card: "Coração do Mapinguari",
-      rule: "Pegue relíquias, toque o coração e devolva todas na ordem inversa.",
+      rule: "Pegue fogo e água, toque o coração e devolva as duas na ordem inversa.",
       theory: "w c wᴿ: a pilha guarda a ordem para voltar."
     }
   };
-  const SOLUCAO = "*faAFgllllpppphfacAF";
+  const SOLUCAO = "*fFgllllpppppppppppphfacAF";
 
   class UI {
     constructor(pda, game) {
@@ -231,6 +234,7 @@
 
     processSymbol(symbol, { viaRoute = false } = {}) {
       if (this.pda.rejeitada || (this.pda.aceita() && !viaRoute)) return false;
+      if (!viaRoute) this.hideBanner();
       if (viaRoute) this.game.teleportToSymbol(symbol);
       const oldPhase = this.pda.fase();
       const step = this.pda.step(symbol);
@@ -296,7 +300,33 @@
 
     update() {
       const phase = this.pda.fase();
-      const [stateName, stateDescription] = STATE_INFO[this.pda.estado];
+      let [stateName, stateDescription] = STATE_INFO[this.pda.estado];
+      if (this.pda.estado === "q2") {
+        const torches = this.pda.pilha.filter((item) => item === "L").length / 3;
+        stateName = `Tochas · ${torches} acesa${torches === 1 ? "" : "s"}`;
+        stateDescription = "Cada tocha fornece três passos de luz. Entre no corredor quando estiver pronto.";
+      }
+      if (this.pda.estado === "q3") {
+        const remaining = this.pda.pilha.filter((item) => item === "L").length;
+        if (this.pda.topo === "N") {
+          stateName = "Escolha uma relíquia";
+          stateDescription = "A comporta abriu. Você pode começar por fogo ou água.";
+        } else if (remaining) {
+          stateName = `Corredor · ${remaining} ${remaining === 1 ? "luz" : "luzes"}`;
+          stateDescription = "Cada passo consome uma luz. Ao gastar todas, siga até a comporta.";
+        } else {
+          stateName = "Comporta · luz esgotada";
+          stateDescription = "Siga até a comporta para continuar.";
+        }
+      }
+      if (this.pda.estado === "q4B") {
+        const phaseMarker = {
+          B: ["Coração à vista", "As duas relíquias estão na mochila. Toque o coração."],
+          F: ["Retorno · fogo", "Devolva fogo primeiro, seguindo a ordem inversa."],
+          A: ["Retorno · água", "Devolva água primeiro, seguindo a ordem inversa."]
+        }[this.pda.topo];
+        [stateName, stateDescription] = phaseMarker;
+      }
       document.getElementById("state-code").textContent = this.pda.estado;
       document.getElementById("state-name").textContent = stateName;
       document.getElementById("state-description").textContent = stateDescription;
@@ -308,10 +338,10 @@
       });
       this.renderMission(phase);
       const mapinguari = document.getElementById("mapinguari");
-      const waking = this.pda.estado === "q5" ||
-        this.pda.ultimoPasso?.lambdas?.some((lambda) => lambda.de === "q5");
+      const waking = (this.pda.estado === "q4B" && this.pda.topo !== "B") ||
+        this.pda.ultimoPasso?.lambdas?.some((lambda) => lambda.de === "q4B");
       mapinguari.className = waking ? "mapinguari awake" : "mapinguari sleeping";
-      if (waking && this.pda.estado !== "q5") {
+      if (waking && this.pda.estado === "qf") {
         clearTimeout(this.monsterTimer);
         this.monsterTimer = setTimeout(() => {
           mapinguari.className = "mapinguari sleeping";
@@ -333,17 +363,22 @@
       document.getElementById("mission-title").textContent = info.title;
       document.getElementById("mission-copy").textContent = info.rule;
       const stepsByPhase = {
-        1: ["Coletar", "Devolver", "Passar"],
-        2: ["Acender", "Atravessar", "Comporta"],
-        3: ["Descer", "Despertar", "Subir"]
+        1: ["Uma relíquia", "Devolver", "Passar"],
+        2: ["Acender tochas", "Cruzar o escuro", "Comporta"],
+        3: ["Fogo + água", "Coração", "Devolver"]
       };
       let active = 0;
-      if (phase === 1 && this.pda.estado === "q1") {
-        active = this.pda.topo !== "Z" ? 1 : this.roteiro.length <= 1 ? 0 : 2;
+      if (phase === 1) {
+        active = this.pda.estado === "q1H" ? 1
+          : this.pda.estado === "q1R" ? 2 : 0;
       }
-      if (phase === 2 && this.pda.estado === "q3") active = 1;
-      if (phase === 2 && this.pda.estado === "q3" && this.pda.topo === "Z") active = 2;
-      if (phase === 3 && this.pda.estado === "q5") active = 2;
+      if (phase === 2) {
+        active = this.pda.estado === "q2" ? 0
+          : this.pda.topo === "L" ? 1 : 2;
+      }
+      if (phase === 3 && this.pda.estado === "q3") active = 0;
+      if (phase === 3 && ["q4F", "q4A"].includes(this.pda.estado)) active = 0;
+      if (phase === 3 && this.pda.estado === "q4B") active = this.pda.topo === "B" ? 1 : 2;
       if (phase === 3 && this.pda.estado === "qf") active = 3;
       document.getElementById("mission-steps").innerHTML = stepsByPhase[phase].map((label, index) => {
         const state = index < active ? "done" : index === active ? "current" : "";
@@ -361,8 +396,12 @@
 
     renderStack() {
       const stack = document.getElementById("stack");
-      const items = this.pda.pilha.filter((item) => item !== "Z").reverse();
-      document.getElementById("stack-count").textContent = `${items.length} ${items.length === 1 ? "item" : "itens"}`;
+      const items = this.pda.pilha.filter((item) => ["F", "A", "L"].includes(item)).reverse();
+      const lightUnits = items.filter((item) => item === "L").length;
+      const relics = items.filter((item) => ["F", "A"].includes(item)).length;
+      document.getElementById("stack-count").textContent = lightUnits
+        ? `${lightUnits} ${lightUnits === 1 ? "passo de luz" : "passos de luz"}${relics ? ` · ${relics} relíquia(s)` : ""}`
+        : `${items.length} ${items.length === 1 ? "item" : "itens"}`;
       stack.innerHTML = "";
       if (!items.length) {
         const empty = document.createElement("div");
@@ -370,14 +409,20 @@
         empty.textContent = "mochila vazia";
         stack.appendChild(empty);
       } else {
-        items.forEach((item, index) => {
+        const displayItems = [];
+        for (const item of items) {
+          const previous = displayItems[displayItems.length - 1];
+          if (item === "L" && previous?.item === "L") previous.count += 1;
+          else displayItems.push({ item, count: 1 });
+        }
+        displayItems.forEach(({ item, count }, index) => {
           const row = document.createElement("div");
           row.className = `stack-item${index === 0 ? " top" : ""}`;
           const img = document.createElement("img");
           img.src = `assets/sprites/${({ F: "fire", A: "water", L: "lantern" })[item]}.png`;
           img.alt = "";
           const label = document.createElement("strong");
-          label.textContent = ({ F: "Fogo · F", A: "Água · A", L: "Tocha · L" })[item];
+          label.textContent = item === "L" ? `Luz · ${count} passo${count === 1 ? "" : "s"} (L)` : ({ F: "Fogo · F", A: "Água · A" })[item];
           row.append(img, label);
           stack.appendChild(row);
         });
@@ -390,23 +435,33 @@
       switch (this.pda.estado) {
         case "q0": hint = "Procure o tile com * para pegar a lanterna e iniciar a expedição."; break;
         case "q1":
-          hint = top === "Z"
-            ? "Mochila vazia: colete fogo (f), água (a) ou atravesse o Guardião (g)."
-            : `Topo da mochila: ${top}. Colete f/a ou devolva ${top} no santuário certo.`;
+          hint = "Colete fogo (f) ou água (a), uma relíquia por vez. Depois de devolver uma, o Guardião (g) aceita.";
+          break;
+        case "q1H":
+          hint = `Você carrega ${top}. Devolva essa relíquia no santuário correspondente antes de pegar outra.`;
+          break;
+        case "q1R":
+          hint = "A mochila está vazia e uma relíquia já foi devolvida. Pode repetir uma coleta individual ou passar pelo Guardião.";
           break;
         case "q2":
-          hint = top === "Z" ? "Pode acender tochas (l) ou abrir a comporta (h) com n = 0."
-            : "Pressione ESPAÇO no braseiro para acender outra tocha, ou dê um passo p no escuro.";
+          hint = `Acenda uma tocha (l) por vez. Cada uma guarda três passos de luz; você pode acender quantas forem necessárias.`;
           break;
         case "q3":
-          hint = top === "L" ? "Cada p consome uma tocha. Não tente avançar sem luz."
-            : "Todas as tochas foram gastas: procure a comporta h.";
+          if (top === "N") {
+            hint = "Escolha fogo (f) ou água (a) para começar a descida.";
+          } else if (top === "Z") {
+            hint = "A luz acabou. Siga até a comporta (h).";
+          } else {
+            hint = `Cada passo (p) consome uma luz. Restam ${this.pda.pilha.filter((item) => item === "L").length}.`;
+          }
           break;
-        case "q4": hint = top === "Z" ? "Colete fogo (f), água (a) ou toque o coração (c)."
-          : `O topo é ${top}. O coração c inicia a volta; depois, devolva exatamente essa ordem invertida.`;
+        case "q4F": hint = "Fogo coletado. Encontre a relíquia de água (a) antes do coração."; break;
+        case "q4A": hint = "Água coletada. Encontre a relíquia de fogo (f) antes do coração."; break;
+        case "q4B":
+          hint = top === "B" ? "As duas relíquias estão na mochila. Toque o coração (c)."
+            : top === "Z" ? "Mochila vazia: o fecho λ abre a saída."
+              : `Devolva ${top === "F" ? "fogo" : "água"} primeiro. Só a relíquia do topo pode ser devolvida.`;
           break;
-        case "q5": hint = top === "Z" ? "Mochila vazia: o fecho λ abre a saída."
-          : `Vá ao altar ${top}. Só a relíquia do topo pode ser devolvida.`; break;
         default: hint = "Saída aberta. A jornada foi aceita.";
       }
       document.getElementById("context-hint").textContent = hint;
@@ -467,27 +522,32 @@
     buildDiagram() {
       const svg = document.getElementById("automaton");
       const nodes = {
-        q0: { x: 65, y: 215, name: "Entrada", phase: 0 },
-        q1: { x: 280, y: 215, name: "Raízes", phase: 1 },
-        q2: { x: 510, y: 125, name: "Braseiros", phase: 2 },
-        q3: { x: 510, y: 315, name: "Escuridão", phase: 2 },
-        q4: { x: 750, y: 215, name: "Descida", phase: 3 },
-        q5: { x: 980, y: 215, name: "Desabamento", phase: 3 },
-        qf: { x: 1200, y: 215, name: "Luz", phase: 0 }
+        q0: { x: 50, y: 210, name: "Início", phase: 0 },
+        q1: { x: 200, y: 210, name: "Antes de devolver", phase: 1 },
+        q1H: { x: 400, y: 130, name: "Uma relíquia", phase: 1 },
+        q1R: { x: 580, y: 210, name: "Já devolveu", phase: 1 },
+        q2: { x: 800, y: 210, name: "Tochas", phase: 2 },
+        q3: { x: 1010, y: 210, name: "Corredor / comporta", phase: 2 },
+        q4F: { x: 1200, y: 115, name: "Fogo primeiro", phase: 3 },
+        q4A: { x: 1200, y: 305, name: "Água primeiro", phase: 3 },
+        q4B: { x: 1380, y: 210, name: "Coração + retorno", phase: 3 },
+        qf: { x: 1510, y: 210, name: "Saída", phase: 0 }
       };
       const routes = {
-        "q0-q1": { d: "M 90 215 L 250 215", lx: 170, ly: 200 },
-        "q1-q1": { d: "M 258 198 C 220 132 340 132 302 198", lx: 280, ly: 137, loop: true },
-        "q1-q2": { d: "M 301 197 Q 395 105 483 120", lx: 395, ly: 145 },
-        "q2-q2": { d: "M 487 105 C 455 48 565 48 533 105", lx: 510, ly: 55, loop: true },
-        "q2-q3": { d: "M 510 150 L 510 288", lx: 565, ly: 224 },
-        "q2-q4": { d: "M 536 126 Q 635 125 724 198", lx: 635, ly: 145 },
-        "q3-q3": { d: "M 487 295 C 455 238 565 238 533 295", lx: 510, ly: 250, loop: true },
-        "q3-q4": { d: "M 536 310 Q 635 305 724 232", lx: 635, ly: 292 },
-        "q4-q4": { d: "M 727 198 C 690 132 810 132 773 198", lx: 750, ly: 137, loop: true },
-        "q4-q5": { d: "M 777 215 L 950 215", lx: 864, ly: 198 },
-        "q5-q5": { d: "M 958 198 C 920 132 1040 132 1002 198", lx: 980, ly: 137, loop: true },
-        "q5-qf": { d: "M 1007 215 L 1170 215", lx: 1088, ly: 198 }
+        "q0-q1": { d: "M 75 210 L 175 210", lx: 125, ly: 192 },
+        "q1-q1H": { d: "M 221 194 Q 300 128 375 130", lx: 300, ly: 153 },
+        "q1H-q1R": { d: "M 423 139 Q 500 151 556 192", lx: 493, ly: 155 },
+        "q1R-q1H": { d: "M 563 188 Q 485 67 410 102", lx: 489, ly: 82 },
+        "q1R-q2": { d: "M 605 210 L 765 210", lx: 685, ly: 192 },
+        "q2-q2": { d: "M 785 185 C 760 118 840 118 815 185", lx: 800, ly: 116, loop: true },
+        "q2-q3": { d: "M 825 210 L 985 210", lx: 905, ly: 192 },
+        "q3-q3": { d: "M 995 185 C 970 118 1050 118 1025 185", lx: 1010, ly: 105, loop: true },
+        "q3-q4F": { d: "M 1038 194 Q 1110 115 1175 115", lx: 1100, ly: 140 },
+        "q3-q4A": { d: "M 1038 226 Q 1110 305 1175 305", lx: 1100, ly: 280 },
+        "q4F-q4B": { d: "M 1225 126 Q 1300 155 1358 194", lx: 1295, ly: 151 },
+        "q4A-q4B": { d: "M 1225 294 Q 1300 265 1358 226", lx: 1295, ly: 265 },
+        "q4B-q4B": { d: "M 1360 185 C 1335 118 1425 118 1400 185", lx: 1380, ly: 105, loop: true },
+        "q4B-qf": { d: "M 1403 210 L 1485 210", lx: 1444, ly: 192 }
       };
       const grouped = new Map();
       PDAMotor.TABELA.forEach((rule) => {
@@ -500,13 +560,13 @@
         <defs>
           <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#9ba58d"/></marker>
         </defs>
-        <rect class="phase-band phase1" x="175" y="14" width="190" height="370" rx="8"></rect>
-        <rect class="phase-band phase2" x="400" y="14" width="220" height="370" rx="8"></rect>
-        <rect class="phase-band phase3" x="665" y="14" width="445" height="370" rx="8"></rect>
-        <text class="phase-label" x="190" y="370">FASE 1 · RELÍQUIAS</text>
-        <text class="phase-label" x="415" y="370">FASE 2 · TOCHAS</text>
-        <text class="phase-label" x="680" y="370">FASE 3 · DEVOLUÇÃO</text>
-        <path class="start-arrow" d="M 12 215 L 39 215" marker-end="url(#arrowhead)"></path>`;
+        <rect class="phase-band phase1" x="160" y="14" width="490" height="370" rx="8"></rect>
+        <rect class="phase-band phase2" x="745" y="14" width="330" height="370" rx="8"></rect>
+        <rect class="phase-band phase3" x="1060" y="14" width="380" height="370" rx="8"></rect>
+        <text class="phase-label" x="175" y="370">FASE 1 · UMA RELÍQUIA POR VEZ</text>
+        <text class="phase-label" x="760" y="370">FASE 2 · LUZ PARA ATRAVESSAR</text>
+        <text class="phase-label" x="1075" y="370">FASE 3 · ESCOLHA E CONVERGÊNCIA</text>
+        <path class="start-arrow" d="M 7 210 L 25 210" marker-end="url(#arrowhead)"></path>`;
 
       for (const [key, rules] of grouped.entries()) {
         const route = routes[key];
@@ -544,9 +604,15 @@
 
     edgeLabels(rules) {
       const format = (rule) => `${rule.lido || "λ"},${rule.topo || "λ"};${rule.empilha || "λ"}`;
-      if (rules[0].de === "q1" && rules[0].para === "q1") return ["f,λ;F · a,λ;A", "F,F;λ · A,A;λ"];
-      if (rules[0].de === "q4" && rules[0].para === "q4") return ["f,λ;F · a,λ;A"];
-      if (rules[0].de === "q5" && rules[0].para === "q5") return ["F,F;λ · A,A;λ"];
+      if (rules[0].de === "q2" && rules[0].para === "q2") {
+        return ["l,λ;LLL"];
+      }
+      if (rules[0].de === "q3" && rules[0].para === "q3") {
+        return ["p,L;λ", "h,Z;NZ"];
+      }
+      if (rules[0].de === "q4B" && rules[0].para === "q4B") {
+        return ["c,B;λ", "F,F;λ", "A,A;λ"];
+      }
       return rules.map(format);
     }
 

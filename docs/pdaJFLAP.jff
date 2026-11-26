@@ -4,132 +4,126 @@
 		<!--The list of states.-->
 		<state id="0" name="q0">
 			<x>80.0</x>
-			<y>200.0</y>
+			<y>300.0</y>
+			<label>início</label>
 			<initial/>
 		</state>
 		<state id="1" name="q1">
 			<x>260.0</x>
-			<y>200.0</y>
+			<y>300.0</y>
+			<label>antes de devolver</label>
 		</state>
-		<state id="2" name="q2">
-			<x>497.0</x>
-			<y>93.0</y>
+		<state id="2" name="q1H">
+			<x>440.0</x>
+			<y>160.0</y>
+			<label>uma relíquia</label>
 		</state>
-		<state id="3" name="q3">
-			<x>412.0</x>
-			<y>246.0</y>
+		<state id="3" name="q1R">
+			<x>623.0</x>
+			<y>243.0</y>
+			<label>já devolveu</label>
 		</state>
-		<state id="4" name="q4">
-			<x>640.0</x>
-			<y>200.0</y>
-		</state>
-		<state id="5" name="q5">
+		<state id="4" name="q2">
 			<x>830.0</x>
-			<y>200.0</y>
+			<y>300.0</y>
+			<label>tochas</label>
 		</state>
-		<state id="6" name="qf">
-			<x>1000.0</x>
-			<y>200.0</y>
+		<state id="5" name="q3">
+			<x>1061.0</x>
+			<y>319.0</y>
+			<label>corredor / comporta</label>
+		</state>
+		<state id="6" name="q4F">
+			<x>1257.0</x>
+			<y>157.0</y>
+			<label>fogo primeiro</label>
+		</state>
+		<state id="7" name="q4A">
+			<x>1287.0</x>
+			<y>440.0</y>
+			<label>água primeiro</label>
+		</state>
+		<state id="8" name="q4B">
+			<x>1496.0</x>
+			<y>268.0</y>
+			<label>coração e retorno</label>
+		</state>
+		<state id="9" name="qf">
+			<x>1673.0</x>
+			<y>302.0</y>
+			<label>saída</label>
 			<final/>
 		</state>
 		<!--The list of transitions.-->
 		<transition>
-			<from>1</from>
-			<to>1</to>
+			<from>8</from>
+			<to>8</to>
 			<read>F</read>
 			<pop>F</pop>
 			<push/>
 		</transition>
 		<transition>
-			<from>1</from>
-			<to>1</to>
+			<from>8</from>
+			<to>8</to>
 			<read>A</read>
 			<pop>A</pop>
 			<push/>
 		</transition>
 		<transition>
-			<from>5</from>
-			<to>5</to>
-			<read>F</read>
-			<pop>F</pop>
-			<push/>
+			<from>4</from>
+			<to>4</to>
+			<read>l</read>
+			<pop/>
+			<push>LLL</push>
 		</transition>
 		<transition>
-			<from>5</from>
-			<to>5</to>
-			<read>A</read>
-			<pop>A</pop>
+			<from>8</from>
+			<to>8</to>
+			<read>c</read>
+			<pop>B</pop>
 			<push/>
 		</transition>
 		<transition>
 			<from>2</from>
 			<to>3</to>
-			<read>p</read>
-			<pop>L</pop>
+			<read>F</read>
+			<pop>F</pop>
 			<push/>
 		</transition>
 		<transition>
-			<from>1</from>
+			<from>2</from>
+			<to>3</to>
+			<read>A</read>
+			<pop>A</pop>
+			<push/>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>7</to>
+			<read>a</read>
+			<pop>N</pop>
+			<push>YA</push>
+		</transition>
+		<transition>
+			<from>3</from>
 			<to>2</to>
+			<read>a</read>
+			<pop>Z</pop>
+			<push>AZ</push>
+		</transition>
+		<transition>
+			<from>3</from>
+			<to>4</to>
 			<read>g</read>
 			<pop>Z</pop>
 			<push>Z</push>
 		</transition>
 		<transition>
-			<from>2</from>
-			<to>4</to>
-			<read>h</read>
-			<pop>Z</pop>
-			<push>Z</push>
-		</transition>
-		<transition>
-			<from>5</from>
-			<to>6</to>
-			<read/>
-			<pop>Z</pop>
-			<push>Z</push>
-		</transition>
-		<transition>
-			<from>1</from>
-			<to>1</to>
-			<read>f</read>
-			<pop/>
-			<push>F</push>
-		</transition>
-		<transition>
-			<from>1</from>
-			<to>1</to>
-			<read>a</read>
-			<pop/>
-			<push>A</push>
-		</transition>
-		<transition>
-			<from>2</from>
+			<from>3</from>
 			<to>2</to>
-			<read>l</read>
-			<pop/>
-			<push>L</push>
-		</transition>
-		<transition>
-			<from>4</from>
-			<to>4</to>
 			<read>f</read>
-			<pop/>
-			<push>F</push>
-		</transition>
-		<transition>
-			<from>4</from>
-			<to>4</to>
-			<read>a</read>
-			<pop/>
-			<push>A</push>
-		</transition>
-		<transition>
-			<from>4</from>
-			<to>5</to>
-			<read>c</read>
-			<pop/>
-			<push/>
+			<pop>Z</pop>
+			<push>FZ</push>
 		</transition>
 		<transition>
 			<from>0</from>
@@ -139,18 +133,137 @@
 			<push>Z</push>
 		</transition>
 		<transition>
-			<from>3</from>
-			<to>4</to>
-			<read>h</read>
-			<pop>Z</pop>
-			<push>Z</push>
-		</transition>
-		<transition>
-			<from>3</from>
-			<to>3</to>
+			<from>4</from>
+			<to>5</to>
 			<read>p</read>
 			<pop>L</pop>
 			<push/>
 		</transition>
+		<transition>
+			<from>7</from>
+			<to>8</to>
+			<read>f</read>
+			<pop>Y</pop>
+			<push>BF</push>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>2</to>
+			<read>a</read>
+			<pop>Z</pop>
+			<push>AZ</push>
+		</transition>
+		<transition>
+			<from>6</from>
+			<to>8</to>
+			<read>a</read>
+			<pop>X</pop>
+			<push>BA</push>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>6</to>
+			<read>f</read>
+			<pop>N</pop>
+			<push>XF</push>
+		</transition>
+		<transition>
+			<from>1</from>
+			<to>2</to>
+			<read>f</read>
+			<pop>Z</pop>
+			<push>FZ</push>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>5</to>
+			<read>p</read>
+			<pop>L</pop>
+			<push/>
+		</transition>
+		<transition>
+			<from>8</from>
+			<to>9</to>
+			<read/>
+			<pop>Z</pop>
+			<push>Z</push>
+		</transition>
+		<transition>
+			<from>5</from>
+			<to>5</to>
+			<read>h</read>
+			<pop>Z</pop>
+			<push>NZ</push>
+		</transition>
+		<note>
+			<text>pega a lanterna</text>
+			<x>100.0</x>
+			<y>255.0</y>
+		</note>
+		<note>
+			<text>pega uma relíquia (fogo ou água)</text>
+			<x>150.0</x>
+			<y>170.0</y>
+		</note>
+		<note>
+			<text>devolve a relíquia</text>
+			<x>590.0</x>
+			<y>185.0</y>
+		</note>
+		<note>
+			<text>pega outra relíquia</text>
+			<x>420.0</x>
+			<y>250.0</y>
+		</note>
+		<note>
+			<text>Guardião: mochila vazia</text>
+			<x>655.0</x>
+			<y>345.0</y>
+		</note>
+		<note>
+			<text>acende tocha (+3 de luz)</text>
+			<x>760.0</x>
+			<y>185.0</y>
+		</note>
+		<note>
+			<text>1º passo no escuro</text>
+			<x>860.0</x>
+			<y>345.0</y>
+		</note>
+		<note>
+			<text>passo (gasta 1 de luz) e comporta</text>
+			<x>940.0</x>
+			<y>185.0</y>
+		</note>
+		<note>
+			<text>escolhe fogo primeiro</text>
+			<x>1020.0</x>
+			<y>205.0</y>
+		</note>
+		<note>
+			<text>escolhe água primeiro</text>
+			<x>1030.0</x>
+			<y>385.0</y>
+		</note>
+		<note>
+			<text>pega a água</text>
+			<x>1290.0</x>
+			<y>200.0</y>
+		</note>
+		<note>
+			<text>pega o fogo</text>
+			<x>1290.0</x>
+			<y>385.0</y>
+		</note>
+		<note>
+			<text>toca o coração e devolve em ordem inversa</text>
+			<x>1260.0</x>
+			<y>120.0</y>
+		</note>
+		<note>
+			<text>mochila vazia: saída</text>
+			<x>1470.0</x>
+			<y>345.0</y>
+		</note>
 	</automaton>
 </structure>

@@ -1,6 +1,6 @@
 # Abismo do Mapinguari
 
-Jogo didático de autômato de pilha (PDA). Cada ação relevante vira um símbolo; o estado atual e o topo da mochila determinam se a jogada é permitida. O PDA tem **7 estados e 17 transições**.
+Jogo didático de autômato de pilha (PDA). Cada ação relevante vira um símbolo; o estado atual e o topo da mochila determinam se a jogada é permitida. A versão atual tem **10 estados e 20 transições**.
 
 ## Jogar
 
@@ -8,54 +8,59 @@ Jogo didático de autômato de pilha (PDA). Cada ação relevante vira um símbo
 
 ## Regras do jogo
 
-- **Fase 1 · Raízes da Caipora:** pegue fogo e água; devolva sempre a relíquia do topo, no santuário correspondente. O Guardião só deixa passar com a mochila vazia.
-- **Fase 2 · Rio das Tochas:** acenda tochas antes de atravessar. Cada passo no escuro gasta uma; a comporta só abre quando não sobra nenhuma.
-- **Fase 3 · Coração do Mapinguari:** pegue relíquias, toque o coração e devolva tudo na ordem inversa.
+- **Fase 1 · Raízes da Caipora:** carregue uma relíquia por vez e devolva-a antes de pegar outra. O Guardião só deixa passar com a mochila vazia e depois de ao menos uma devolução.
+- **Fase 2 · Rio das Tochas:** cada tocha fornece luz para três passos. O mapa tem doze tiles escuros, então a partida física exige quatro tochas antes da comporta.
+- **Fase 3 · Coração do Mapinguari:** recolha fogo e água antes de tocar o coração. Depois, devolva as duas relíquias na ordem inversa em que foram recolhidas.
 
 **Regra de ouro:** a mochila manda: se a jogada não combina com o que está no topo, a caverna desaba.
 
-`Z` é o fundo permanente da pilha; mochila vazia significa que só resta `Z`. Ao coletar, `f` empilha fogo (`F`) e `a` empilha água (`A`); `l` empilha uma tocha (`L`). O topo fica no fim da pilha. Uma regra com **retira `λ`** não olha nem remove o topo; o campo “empilha” diz se adiciona algo. Uma regra com **empilha `λ`** não põe nada de volta depois de retirar o topo correspondente.
+`Z` é o fundo permanente da pilha; mochila vazia significa que só resta `Z`. `f` empilha fogo (`F`), `a` empilha água (`A`) e cada `l` acrescenta três unidades de luz (`L`). Cada `p` consome uma unidade. A comporta só abre quando toda a luz foi gasta. Na fase final, `N`, `X`, `Y` e `B` registram se nenhuma, fogo, água ou ambas as relíquias foram coletadas. Esses marcadores controlam o PDA, mas não são itens da mochila.
 
-## As 17 regras do PDA
+## As 20 regras do PDA
 
-Formato JFLAP: `lido, retira; empilha`. `λ` representa o campo vazio. A transição 17 lê `λ`, então acontece automaticamente.
+Formato JFLAP: `lido, retira; empilha`. `λ` representa o campo vazio.
 
 | # | De → para | JFLAP | O que significa |
 |---:|---|---|---|
-| 1 | q0 → q1 | `*,Z;Z` | Pega a lanterna; começa a fase 1. |
-| 2 | q1 → q1 | `f,λ;F` | Pega fogo, sem consultar o topo. |
-| 3 | q1 → q1 | `a,λ;A` | Pega água, sem consultar o topo. |
-| 4 | q1 → q1 | `F,F;λ` | Devolve fogo somente se `F` estiver no topo. |
-| 5 | q1 → q1 | `A,A;λ` | Devolve água somente se `A` estiver no topo. |
-| 6 | q1 → q2 | `g,Z;Z` | Passa pelo Guardião somente com a mochila vazia. |
-| 7 | q2 → q2 | `l,λ;L` | Acende uma tocha, sem consultar o topo. |
-| 8 | q2 → q3 | `p,L;λ` | Dá o primeiro passo escuro e gasta uma tocha. |
-| 9 | q2 → q4 | `h,Z;Z` | Abre a comporta sem tochas/passos (`n = 0`). |
-| 10 | q3 → q3 | `p,L;λ` | Dá um passo escuro e gasta uma tocha. |
-| 11 | q3 → q4 | `h,Z;Z` | Abre a comporta depois de gastar todas as tochas. |
-| 12 | q4 → q4 | `f,λ;F` | Pega fogo na fase 3, sem consultar o topo. |
-| 13 | q4 → q4 | `a,λ;A` | Pega água na fase 3, sem consultar o topo. |
-| 14 | q4 → q5 | `c,λ;λ` | Toca o coração e começa o retorno. |
-| 15 | q5 → q5 | `F,F;λ` | Devolve fogo somente se `F` estiver no topo. |
-| 16 | q5 → q5 | `A,A;λ` | Devolve água somente se `A` estiver no topo. |
-| 17 | q5 → qf | `λ,Z;Z` | Com a mochila vazia, abre automaticamente a saída. |
+| 1 | q0 → q1 | `*,Z;Z` | Pega a lanterna e começa a fase 1. |
+| 2 | q1 → q1H | `f,Z;FZ` | Pega fogo; só carrega uma relíquia por vez. |
+| 3 | q1 → q1H | `a,Z;AZ` | Pega água; só carrega uma relíquia por vez. |
+| 4 | q1H → q1R | `F,F;λ` | Devolve fogo e registra uma devolução. |
+| 5 | q1H → q1R | `A,A;λ` | Devolve água e registra uma devolução. |
+| 6 | q1R → q1H | `f,Z;FZ` | Inicia outra coleta individual de fogo. |
+| 7 | q1R → q1H | `a,Z;AZ` | Inicia outra coleta individual de água. |
+| 8 | q1R → q2 | `g,Z;Z` | Passa pelo Guardião com mochila vazia, após uma devolução. |
+| 9 | q2 → q2 | `l,λ;LLL` | Acende uma tocha e empilha três unidades de luz. |
+| 10 | q2 → q3 | `p,L;λ` | Dá o primeiro passo e consome uma unidade de luz. |
+| 11 | q3 → q3 | `p,L;λ` | Dá outro passo e consome uma unidade de luz. |
+| 12 | q3 → q3 | `h,Z;NZ` | Abre a comporta quando toda a luz foi consumida. |
+| 13 | q3 → q4F | `f,N;XF` | Escolhe fogo como primeira relíquia. |
+| 14 | q3 → q4A | `a,N;YA` | Escolhe água como primeira relíquia. |
+| 15 | q4F → q4B | `a,X;BA` | Coleta água depois do fogo; ambas estão na mochila. |
+| 16 | q4A → q4B | `f,Y;BF` | Coleta fogo depois da água; ambas estão na mochila. |
+| 17 | q4B → q4B | `c,B;λ` | Toca o coração somente com as duas relíquias. |
+| 18 | q4B → q4B | `F,F;λ` | Devolve fogo somente se `F` estiver no topo. |
+| 19 | q4B → q4B | `A,A;λ` | Devolve água somente se `A` estiver no topo. |
+| 20 | q4B → qf | `λ,Z;Z` | Com a mochila vazia, abre automaticamente a saída. |
 
-Na fase 1, `D` representa coletas e devoluções balanceadas: por exemplo, `faAF` é válido; `faF` não, pois `A` ainda está no topo. Na fase 2, `lⁿpⁿ` exige o mesmo número de tochas e passos. Na fase 3, se `w = fa`, a volta correta é `AF`; `FA` é rejeitada pela regra LIFO. Uma palavra só é aceita se todos os símbolos forem lidos e o PDA terminar em `qf`.
+Na fase 2, cada `l` empilha três `L`; cada `p` remove um. O primeiro `p` muda de `q2` para `q3`, e só `q3` permite abrir a comporta quando o topo volta a ser `Z`. Portanto, o autômato reconhece `lⁿp³ⁿh`, com `n ≥ 1`: a quantidade de passos precisa ser exatamente o triplo das tochas, sem limite fixo. Essa relação é não regular, então a pilha é necessária. O mapa físico é uma instância concreta com doze tiles: nele, a travessia completa usa quatro tochas e doze passos. Na fase final, as escolhas se bifurcam em `q4F` ou `q4A` e convergem em `q4B`; `N` muda para `X` ou `Y` na primeira coleta e para `B` ao coletar a outra. Somente `B` permite tocar o coração.
 
 ## O que cada teste do roteiro significa
 
-Cada exemplo representa uma sequência de ações dentro das três fases. As palavras são processadas em ordem, como se o personagem entrasse nos tiles correspondentes.
+Cada caractere representa uma ação do personagem. O roteiro percorre o mesmo autômato que controla a partida.
 
-| Teste no roteiro | Resultado no jogo | O que a palavra representa |
+| Teste | Resultado | O que demonstra |
 |---|---|---|
-| `*faAFgllllpppphfacAF` | **ACEITA** | Caminho completo. `*` pega a lanterna; `faAF` coleta fogo e água e devolve a água antes do fogo, deixando a mochila vazia; `g` passa pelo Guardião; `llllpppph` acende quatro tochas, atravessa os quatro tiles escuros e abre a comporta; `facAF` desce coletando fogo e água, toca o coração com `c` e devolve primeiro `A`, depois `F`. |
-| `*ghc` | **ACEITA** | Caminho mínimo. Pega a lanterna, passa pelo Guardião sem coletar nada, atravessa a fase das tochas com `n = 0` e toca o coração sem empilhar relíquias. As partes vazias de todas as fases voltam a aceitar a pilha vazia. |
-| `*fg` | **REJEITADA** | Pega a lanterna e coleta fogo (`f`, que empilha `F`), mas tenta passar pelo Guardião. Como `g` exige topo `Z`, a mochila não está vazia e o PDA trava. |
-| `*gllph` | **REJEITADA** | Pega a lanterna, passa pelo Guardião e acende duas tochas (`ll`). Depois dá apenas um passo (`p`) e tenta abrir a comporta. Ainda resta uma `L` na pilha, portanto `h` é inválida. |
-| `*gllpppph` | **REJEITADA** | Pega a lanterna, passa pelo Guardião e acende duas tochas (`ll`). Atravessa tentando dar quatro passos (`pppp`). A terceira tentativa tenta retirar uma tocha que já acabou, pois não existe mais `L` no topo. |
-| `*ghfacFA` | **REJEITADA** | Pega a lanterna, passa vazio pelo Guardião, vai direto à fase 3, coleta fogo e água (`fa`) e toca o coração. A pilha ficou `ZFA`, com `A` no topo. Tentar devolver `F` primeiro é inválido pela regra LIFO; a devolução correta seria `AF`. |
+| `*fFaAgllllpppppppppppphfacAF` | **ACEITA** | Caminho completo: devolve fogo e água individualmente; passa pelo Guardião; acende quatro tochas, cruza doze passos; coleta fogo e água, toca o coração e devolve `A` antes de `F`. |
+| `*fFgllllpppppppppppphfacAF` | **ACEITA** | Caminho completo com uma única relíquia devolvida na fase 1. |
+| `*fFgllllpppppppppppphafcFA` | **ACEITA** | Escolhe água antes de fogo na fase final; devolve `F` antes de `A`. |
+| `*g` | **REJEITADA** | Tenta passar pelo Guardião sem ter devolvido uma relíquia. |
+| `*fa` | **REJEITADA** | Tenta carregar água enquanto ainda está com fogo na mochila. |
+| `*fFglpph` | **REJEITADA** | Tenta abrir a comporta enquanto ainda resta luz. |
+| `*fFglllllpppppppppppph` | **REJEITADA** | Sobram três unidades de luz; é preciso gastar todas antes da comporta. |
+| `*fFgllllpppppppppppphfacFA` | **REJEITADA** | Com `A` no topo depois de coletar `fa`, tenta devolver fogo primeiro. A ordem correta é `AF`. |
 
-Na aba Roteiro, “Executar” percorre toda a palavra com o intervalo escolhido em **Velocidade**. “Um passo” processa apenas um símbolo por vez. Os outros símbolos não são excluídos da palavra: um erro interrompe a simulação na primeira ação que não possui transição.
+Na aba Roteiro, “Executar” percorre a palavra com o intervalo escolhido em **Velocidade**; “Um passo” processa um símbolo. Uma palavra incompleta não é aceita: é preciso consumir todos os símbolos e terminar em `qf`.
 
 ## Autômato no JFLAP
 
@@ -70,4 +75,4 @@ O arquivo `docs/mapinguari.jff` é gerado a partir das mesmas regras do jogo:
 python3 -m http.server 4173
 ```
 
-Abra `http://localhost:4173`. Controles: **WASD/setas** para andar e **Espaço** para repetir o símbolo da fonte/braseiro atual.
+Abra `http://localhost:4173`. Controles: **WASD/setas** para andar e **Espaço** para repetir o símbolo do braseiro.

@@ -36,7 +36,7 @@
           <div class="mission-copy">
             <span class="phase-kicker" id="phase-kicker">FASE 1 · RAÍZES DA CAIPORA</span>
             <h1 id="mission-title">Desça até as raízes</h1>
-            <p id="mission-copy">Colete e devolva relíquias. O Guardião só deixa passar com a mochila vazia.</p>
+            <p id="mission-copy">Leve uma relíquia por vez e devolva-a antes de seguir.</p>
           </div>
           <div class="mission-steps" id="mission-steps" aria-label="Objetivos da fase"></div>
         </div>
@@ -98,7 +98,7 @@
 
     <section class="bottom-dock">
       <nav class="tabs" role="tablist" aria-label="Painel PDA">
-        <button class="tab active" id="tab-diagram" role="tab" aria-selected="true" aria-controls="panel-diagram">Diagrama <span>07 estados</span></button>
+        <button class="tab active" id="tab-diagram" role="tab" aria-selected="true" aria-controls="panel-diagram">Diagrama <span>10 estados</span></button>
         <button class="tab" id="tab-route" role="tab" aria-selected="false" aria-controls="panel-route">Roteiro <span>testar texto</span></button>
         <button class="tab" id="tab-theory" role="tab" aria-selected="false" aria-controls="panel-theory">Teoria <span>regras e linguagem</span></button>
       </nav>
@@ -106,8 +106,8 @@
       <section id="panel-diagram" class="tab-panel active" role="tabpanel" aria-labelledby="tab-diagram">
         <div class="diagram-wrap">
           <div class="panel-intro"><small>O PDA EM TEMPO REAL</small><p>Os estados, regras e destaques vêm da mesma tabela que controla o jogo.</p></div>
-          <svg id="automaton" class="automaton" viewBox="0 0 1280 410" role="img" aria-label="Diagrama SVG do autômato"></svg>
-          <div class="diagram-legend"><span>Fase 1 · fogo e água</span><span>Fase 2 · lⁿpⁿ</span><span>Fase 3 · w c φ(wᴿ)</span></div>
+          <svg id="automaton" class="automaton" viewBox="0 0 1540 410" role="img" aria-label="Diagrama SVG do autômato"></svg>
+          <div class="diagram-legend"><span>Fase 1 · uma relíquia por vez</span><span>Fase 2 · quatro tochas / doze passos</span><span>Fase 3 · fogo e água / devolução LIFO</span></div>
         </div>
         <aside class="transition-log">
           <div class="log-heading"><div><small>HISTÓRICO</small><strong>Transições</strong></div><button id="clear-log-btn" type="button" title="Limpar log">Limpar</button></div>
@@ -120,28 +120,30 @@
           <div class="route-header"><div><small>SIMULAÇÃO DIRETA</small><h2>Teste uma palavra</h2><p>O mapa acompanha as fases e a pilha muda a cada símbolo.</p></div>
             <label class="speed-control">VELOCIDADE <input id="speed-range" type="range" min="150" max="900" value="500" step="50"><span id="speed-label">500 ms</span></label>
           </div>
-          <div class="route-controls"><input id="script-input" type="text" autocomplete="off" spellcheck="false" placeholder="*faAFgllllpppphfacAF" aria-label="Roteiro de símbolos"><button id="execute-btn" type="button">▶ Executar</button><button id="step-btn" type="button">Um passo</button><button id="stop-btn" type="button">Parar</button></div>
+          <div class="route-controls"><input id="script-input" type="text" autocomplete="off" spellcheck="false" placeholder="*fFagllllpppppppppppphfacAF" aria-label="Roteiro de símbolos"><button id="execute-btn" type="button">▶ Executar</button><button id="step-btn" type="button">Um passo</button><button id="stop-btn" type="button">Parar</button></div>
           <div class="examples-grid">
-            <button type="button" data-example="*faAFgllllpppphfacAF"><code>*faAFgllllpppphfacAF</code><span>ACEITA · três fases</span></button>
-            <button type="button" data-example="*ghc"><code>*ghc</code><span>ACEITA · caminho mínimo</span></button>
-            <button type="button" data-example="*fg"><code>*fg</code><span>REJEITA · mochila cheia</span></button>
-            <button type="button" data-example="*gllph"><code>*gllph</code><span>REJEITA · tocha sobrando</span></button>
-            <button type="button" data-example="*gllpppph"><code>*gllpppph</code><span>REJEITA · passos sem tocha</span></button>
-            <button type="button" data-example="*ghfacFA"><code>*ghfacFA</code><span>REJEITA · ordem incorreta</span></button>
+            <button type="button" data-example="*fFaAgllllpppppppppppphfacAF"><code>*fFaAgllllpppppppppppphfacAF</code><span>ACEITA · expedição completa</span></button>
+            <button type="button" data-example="*fFgllllpppppppppppphfacAF"><code>*fFgllllpppppppppppphfacAF</code><span>ACEITA · uma devolução</span></button>
+            <button type="button" data-example="*fFgllllpppppppppppphafcFA"><code>*fFgllllpppppppppppphafcFA</code><span>ACEITA · água primeiro</span></button>
+            <button type="button" data-example="*g"><code>*g</code><span>REJEITA · nada devolvido</span></button>
+            <button type="button" data-example="*fa"><code>*fa</code><span>REJEITA · duas relíquias juntas</span></button>
+            <button type="button" data-example="*fFglpph"><code>*fFglpph</code><span>REJEITA · luz sobrando</span></button>
+            <button type="button" data-example="*fFglllllpppppppppppph"><code>*fFglllllpppppppppppph</code><span>REJEITA · luz sobrando</span></button>
+            <button type="button" data-example="*fFgllllpppppppppppphfacFA"><code>*fFgllllpppppppppppphfacFA</code><span>REJEITA · devolução fora de ordem</span></button>
           </div>
         </div>
       </section>
 
       <section id="panel-theory" class="tab-panel theory-panel" role="tabpanel" aria-labelledby="tab-theory" hidden>
-        <div class="theory-summary"><div><small>DEFINIÇÃO FORMAL</small><h2>M = (Q, Σ, Γ, δ, q0, Z, {qf})</h2><p>Q = {q0, q1, q2, q3, q4, q5, qf} · Σ = {*, f, a, F, A, g, l, p, h, c} · Γ = {Z, F, A, L}</p></div><div class="language-box"><small>LINGUAGEM</small><code>* · D · g · lⁿpⁿ · h · w c φ(wᴿ)</code></div></div>
-        <figure class="jflap-preview"><img src="assets/jflap-diagrama.png" alt="Prévia PNG do diagrama PDA simplificado"><figcaption>Prévia do autômato v3. Abra <code>docs/mapinguari.jff</code> no JFLAP para ver e executar suas 17 transições.</figcaption></figure>
+        <div class="theory-summary"><div><small>DEFINIÇÃO FORMAL</small><h2>M = (Q, Σ, Γ, δ, q0, Z, {qf})</h2><p>|Q| = 10 · |Σ| = 10 · Γ = {Z, F, A, L, N, X, Y, B} · |δ| = 20</p></div><div class="language-box"><small>LINGUAGEM ACEITA</small><code>* (fF | aA)+ g lⁿp³ⁿ h w c φ(wᴿ), n ≥ 1, w ∈ {fa, af}</code></div></div>
+        <figure class="jflap-preview"><img src="assets/jflap-diagrama.png" alt="Prévia do diagrama do PDA com luz empilhada e bifurcação na fase final"><figcaption>Autômato v7. Abra <code>docs/mapinguari.jff</code> no JFLAP para explorar os 10 estados e as 20 transições.</figcaption></figure>
         <div class="phase-theory">
-          <article><span>01</span><h3>Raízes da Caipora</h3><p>Fogo e água vão para a mochila. Devolva sempre o item do topo; o Guardião exige a mochila vazia.</p></article>
-          <article><span>02</span><h3>Rio das Tochas</h3><p>Acenda <em>n</em> tochas e dê exatamente <em>n</em> passos no escuro. A pilha conta sem usar um contador.</p></article>
-          <article><span>03</span><h3>Coração do Mapinguari</h3><p>Desça empilhando <em>w</em>, toque <em>c</em> e devolva <em>φ(wᴿ)</em>: inverta a sequência e use maiúsculas.</p></article>
+          <article><span>01</span><h3>Raízes da Caipora</h3><p>Carregue uma relíquia por vez e devolva-a. Só passa pelo Guardião depois de ao menos uma devolução e com a mochila vazia.</p></article>
+          <article><span>02</span><h3>Rio das Tochas</h3><p>Cada tocha empilha luz para três passos, e cada passo consome uma unidade. O PDA generaliza essa relação para n tochas e 3n passos; o mapa jogável usa quatro tochas e doze tiles.</p></article>
+          <article><span>03</span><h3>Coração do Mapinguari</h3><p>Escolha qual relíquia pegar primeiro: os caminhos de fogo e água se separam e convergem antes do coração. Depois devolva ambas na ordem inversa.</p></article>
         </div>
         <details class="rules-details"><summary>Tabela δ (<span id="rule-count">0</span> regras)</summary><div class="table-wrap"><table><thead><tr><th>#</th><th>De</th><th>Lê</th><th>Retira</th><th>Para</th><th>Empilha</th><th>JFLAP</th><th>Em português</th></tr></thead><tbody id="transition-table"></tbody></table></div></details>
-        <p class="theory-note">δ contém 17 transições. Um topo vazio (λ) significa que a regra não consulta nem retira a pilha.</p>
+        <p class="theory-note">δ contém 20 transições. A pilha armazena uma unidade L por passo de luz: l empilha três unidades e p remove uma. Como n não tem limite fixo, a relação lⁿp³ⁿ não é regular; a pilha é necessária. N/X/Y/B controlam as coletas da fase final.</p>
       </section>
     </section>
 
